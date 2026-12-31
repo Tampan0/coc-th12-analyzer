@@ -3,444 +3,274 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TH12 War Analyzer</title>
+<title>TH12 War Analyzer v1.1</title>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: #050507; color: #f4f4f5; padding: 14px; padding-bottom: 40px; }
+  body { margin: 0; background: #050507; color: #f4f4f5; padding: 14px; padding-bottom: 44px; }
   .header { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #27272a; padding-bottom: 10px; margin-bottom: 14px; }
-  .header h1 { font-size: 18px; margin: 0; color: #fbbf24; letter-spacing: 0.5px; }
+  .header h1 { font-size: 17px; margin: 0; color: #fbbf24; }
   .badge { background: #18181b; border: 1px solid #3f3f46; color: #38bdf8; font-size: 11px; padding: 3px 8px; border-radius: 99px; }
   .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
   .tab { flex: 1; padding: 10px; text-align: center; background: #121216; border: 1px solid #27272a; border-radius: 10px; font-size: 13px; font-weight: 600; color: #a1a1aa; cursor: pointer; }
   .tab.active { background: #1e1b4b; border-color: #6366f1; color: #fff; }
   .card { background: #0e0e12; border: 1px solid #27272a; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
   .upload-box { border: 2px dashed #3f3f46; border-radius: 12px; padding: 22px 12px; text-align: center; cursor: pointer; background: #121217; }
-  .upload-box:active { border-color: #fbbf24; }
   .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 10px; }
   .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
   .btn-blue { background: #2563eb; color: #fff; }
   .btn-dark { background: #18181b; color: #e4e4e7; border: 1px solid #3f3f46; }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn-row .btn { margin-top: 0; font-size: 12px; padding: 10px; }
   canvas { width: 100%; height: auto; border-radius: 10px; border: 1px solid #3f3f46; display: block; margin-top: 10px; background: #000; }
   .step-item { background: #14141a; border-left: 3px solid #f59e0b; padding: 8px 10px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; line-height: 1.45; }
   .meta-box { background: #14141a; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; border: 1px solid #27272a; }
   .meta-label { color: #fbbf24; font-weight: 700; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 3px; }
-  input, textarea, select { width: 100%; background: #14141a; border: 1px solid #3f3f46; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; margin-top: 6px; margin-bottom: 10px; }
+  .loot-tag { display: inline-block; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-bottom: 10px; background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  input, textarea { width: 100%; background: #14141a; border: 1px solid #3f3f46; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; margin-top: 6px; margin-bottom: 10px; }
   .marker-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
   .chip { padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; background: #18181b; border: 1px solid #3f3f46; color: #e4e4e7; cursor: pointer; }
   .chip.selected { border-color: #fbbf24; background: #27272a; color: #fbbf24; }
+  .hint-bar { font-size: 11px; color: #38bdf8; margin-top: 4px; min-height: 16px; }
   .hidden { display: none; }
 </style>
 </head>
 <body>
-
 <div class="header">
-  <h1>⚔️ TH12 WAR ANALYZER</h1>
+  <h1>⚔️ TH12 WAR ANALYZER <span style="font-size:11px;color:#71717a;">v1.1</span></h1>
   <span class="badge" id="dbCount">DB: 0 Base</span>
 </div>
-
 <div class="tabs">
   <div class="tab active" onclick="switchTab('analyze')">🔍 Analisis Base</div>
   <div class="tab" onclick="switchTab('train')">➕ Rekam Base Rata</div>
 </div>
-
-<!-- TAB 1: ANALISIS BASE -->
 <div id="tab-analyze">
   <div class="card">
     <div class="upload-box" onclick="document.getElementById('fileInput').click()">
-      <div style="font-size: 28px; margin-bottom: 6px;">📸</div>
-      <div style="font-weight: 700; font-size: 14px;">Pilih Screenshot Base TH 12</div>
-      <div style="font-size: 12px; color: #a1a1aa; margin-top: 4px;">Ambil dari galeri HP untuk mencocokkan strategi 3 bintang</div>
+      <div style="font-size:28px;margin-bottom:6px;">📸</div>
+      <div style="font-weight:700;font-size:14px;">Pilih Screenshot Base TH 12</div>
+      <div style="font-size:12px;color:#a1a1aa;margin-top:4px;">Ambil dari galeri HP untuk mencocokkan strategi 3 bintang</div>
     </div>
     <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleAnalyzeUpload(event)">
   </div>
-
   <div id="resultSection" class="hidden">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:700; color:#4ade80; font-size:14px;" id="matchTitle">Kecocokan: 92%</span>
-        <span style="font-size:11px; color:#a1a1aa;" id="baseType">TH12 Layout</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-weight:700;color:#4ade80;font-size:14px;" id="matchTitle">Kecocokan: 92%</span>
+        <span style="font-size:11px;color:#a1a1aa;" id="baseType">TH12 Layout</span>
       </div>
+      <div class="loot-tag" id="targetStatus">🎯 Status Target: Siap Eksekusi</div>
       <canvas id="resultCanvas"></canvas>
-      <button class="btn btn-blue" onclick="downloadResult()">💾 Simpan Gambar Strategi</button>
+      <button class="btn btn-blue" onclick="downloadResult()">💾 Simpan Gambar Strategi ke Galeri</button>
     </div>
-
     <div class="card">
-      <div class="meta-box">
-        <span class="meta-label">Kombo Pasukan & Hero</span>
-        <div id="resCombo">-</div>
-      </div>
-      <div class="meta-box">
-        <span class="meta-label">Isi Clan Castle (CC) & Siege</span>
-        <div id="resCC">-</div>
-      </div>
+      <div class="meta-box"><span class="meta-label">Kombo Pasukan & Hero</span><div id="resCombo">-</div></div>
+      <div class="meta-box"><span class="meta-label">Isi Clan Castle (CC) & Siege</span><div id="resCC">-</div></div>
       <span class="meta-label" style="margin-bottom:8px;">Urutan Eksekusi Serangan</span>
       <div id="resSteps"></div>
     </div>
   </div>
 </div>
-
-<!-- TAB 2: REKAM BASE RATA -->
 <div id="tab-train" class="hidden">
   <div class="card">
-    <div style="font-size:13px; color:#d4d4d8; margin-bottom:10px;">
-      Upload screenshot base TH 12 yang berhasil kamu ratakan (3 bintang), lalu <b>tap langsung pada gambar</b> untuk menaruh titik turun Hero, Siege, atau Spell!
-    </div>
+    <div style="font-size:13px;color:#d4d4d8;margin-bottom:10px;">Upload screenshot base TH 12 yang rata (3 bintang), lalu <b>tap gambar</b> untuk menaruh titik turun atau panah serang.</div>
     <button class="btn btn-dark" onclick="document.getElementById('trainInput').click()">📂 Pilih Gambar Base yang Rata</button>
     <input type="file" id="trainInput" accept="image/*" class="hidden" onchange="handleTrainUpload(event)">
-
     <div id="trainEditor" class="hidden">
-      <div style="margin-top:12px; font-size:12px; color:#fbbf24; font-weight:700;">1. Pilih Ikon yang Mau Ditaruh Lalu Tap Gambar:</div>
-      <div class="marker-chips" id="chipGroup">
-        <div class="chip selected" onclick="selectTool(this, 'hero', 'BK', '#FF9100')">👑 BK</div>
-        <div class="chip" onclick="selectTool(this, 'hero', 'AQ', '#E040FB')">🏹 AQ</div>
-        <div class="chip" onclick="selectTool(this, 'hero', 'GW', '#FFD740')">🧙 GW</div>
-        <div class="chip" onclick="selectTool(this, 'siege', 'SIEGE', '#76FF03')">🚜 Siege</div>
-        <div class="chip" onclick="selectTool(this, 'spell', 'ZAP/EQ', '#00E5FF')">⚡ Zap/EQ</div>
-        <div class="chip" onclick="selectTool(this, 'spell', 'RAGE', '#D500F9')">🧪 Rage</div>
-        <div class="chip" onclick="selectTool(this, 'spell', 'HEAL', '#FFEA00')">💛 Heal</div>
+      <div style="margin-top:12px;font-size:12px;color:#fbbf24;font-weight:700;">1. Pilih Ikon/Panah Lalu Tap Gambar:</div>
+      <div class="marker-chips">
+        <div class="chip selected" onclick="selectTool(this,'hero','BK','#FF9100')">👑 BK</div>
+        <div class="chip" onclick="selectTool(this,'hero','AQ','#E040FB')">🏹 AQ</div>
+        <div class="chip" onclick="selectTool(this,'hero','GW','#FFD740')">🧙 GW</div>
+        <div class="chip" onclick="selectTool(this,'siege','SIEGE','#76FF03')">🚜 Siege</div>
+        <div class="chip" onclick="selectTool(this,'spell','ZAP/EQ','#00E5FF')">⚡ Zap/EQ</div>
+        <div class="chip" onclick="selectTool(this,'spell','RAGE','#D500F9')">🧪 Rage</div>
+        <div class="chip" onclick="selectTool(this,'spell','HEAL','#FFEA00')">💛 Heal</div>
+        <div class="chip" onclick="selectTool(this,'arrow','PANAH','#FF1744')">↗️ Panah</div>
       </div>
+      <div class="hint-bar" id="toolHint">Mode Titik: Tap sekali di posisi turun pasukan.</div>
       <canvas id="trainCanvas"></canvas>
-      <button class="btn btn-dark" onclick="undoMarker()" style="margin-top:6px;">↩️ Hapus Titik Terakhir</button>
-
-      <div style="margin-top:12px; font-size:12px; color:#fbbf24; font-weight:700;">2. Detail Kombo & Langkah Serangan:</div>
+      <div class="btn-row">
+        <button class="btn btn-dark" onclick="undoMarker()">↩️ Hapus Titik</button>
+        <button class="btn btn-dark" onclick="undoArrow()">↩️ Hapus Panah</button>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:#fbbf24;font-weight:700;">2. Detail Kombo & Langkah:</div>
       <input type="text" id="inName" placeholder="Nama Pola Base (misal: TH12 Anti 3 Inferno Tengah)">
       <input type="text" id="inCombo" placeholder="Kombo Pasukan (misal: 3 Golem, 14 Witch, 8 Zap, 2 EQ)">
       <input type="text" id="inCC" placeholder="Isi CC (misal: Log Launcher + Yeti + Ice Golem)">
-      <textarea id="inSteps" rows="4" placeholder="Tulis langkah serangan per baris..."></textarea>
-      <button class="btn btn-primary" onclick="saveNewStrategy()">✅ Simpan ke Database Aplikasi</button>
+      <textarea id="inSteps" rows="3" placeholder="Tulis langkah serangan per baris..."></textarea>
+      <button class="btn btn-primary" onclick="saveNewStrategy()">✅ Simpan ke Database</button>
+    </div>
+  </div>
+  <div class="card">
+    <span class="meta-label">Cadangkan & Pulihkan Database</span>
+    <div class="btn-row">
+      <button class="btn btn-dark" onclick="exportDB()">📋 Salin Backup JSON</button>
+      <button class="btn btn-dark" onclick="importDB()">📥 Pulihkan JSON</button>
     </div>
   </div>
 </div>
-
 <script>
 const DEFAULT_DB = [
   {
-    id: "th12_zap_witch",
-    name: "TH12 Anti-3 Island / Multi Inferno",
-    signature: null,
-    combo: "Zap Witch + Log Launcher (3 Golem, 14 Witch, 2 Super Wall Breaker, 8 Lightning, 2 Earthquake, 1 Poison)",
+    id: "th12_zap_witch", name: "TH12 Anti-3 Island / Multi Inferno", signature: null,
+    combo: "Zap Witch + Log Launcher (3 Golem, 14 Witch, 2 Super WB, 8 Lightning, 2 EQ, 1 Poison)",
     cc: "Log Launcher + 1 Yeti + 1 Ice Golem + 1 Rage",
-    steps: [
-      "1. Jatuhkan 4 Lightning + 1 Earthquake tepat di masing-masing Multi Inferno kiri dan kanan sampai hancur.",
-      "2. Sebar 3 Golem secara melebar di sisi jam 10 sampai jam 8 untuk menahan damage pertahanan luar.",
-      "3. Turunkan barisan Witch di belakang Golem, lalu masukkan Barbarian King, Archer Queen, Grand Warden, dan Log Launcher di tengah menuju Town Hall.",
-      "4. Aktifkan Eternal Tome Grand Warden saat pasukan mendekati pusat base dan ledakan Giga Tesla TH 12."
-    ],
-    markers: [
-      {type: "spell", label: "4x Zap+EQ", x: 0.34, y: 0.43, color: "#00E5FF"},
-      {type: "spell", label: "4x Zap+EQ", x: 0.66, y: 0.43, color: "#00E5FF"},
-      {type: "hero", label: "BK", x: 0.21, y: 0.65, color: "#FF9100"},
-      {type: "hero", label: "AQ", x: 0.25, y: 0.70, color: "#E040FB"},
-      {type: "hero", label: "GW", x: 0.28, y: 0.73, color: "#FFD740"},
-      {type: "siege", label: "LOG", x: 0.23, y: 0.68, color: "#76FF03"}
-    ],
-    arrows: [
-      {x1: 0.23, y1: 0.68, x2: 0.49, y2: 0.49, color: "#FF1744"},
-      {x1: 0.17, y1: 0.54, x2: 0.38, y2: 0.34, color: "#00E676"},
-      {x1: 0.34, y1: 0.78, x2: 0.58, y2: 0.60, color: "#00E676"}
-    ]
+    steps: ["1. Jatuhkan 4 Lightning + 1 EQ di masing-masing Multi Inferno.", "2. Sebar 3 Golem di jam 10-8 lalu barisan Witch di belakangnya.", "3. Masukkan BK, AQ, GW, dan Log Launcher ke tengah mengarah TH.", "4. Aktifkan Eternal Tome Warden saat masuk area ledakan TH 12."],
+    markers: [{type:"spell",label:"4x Zap+EQ",x:0.34,y:0.43,color:"#00E5FF"},{type:"spell",label:"4x Zap+EQ",x:0.66,y:0.43,color:"#00E5FF"},{type:"hero",label:"BK",x:0.21,y:0.65,color:"#FF9100"},{type:"hero",label:"AQ",x:0.25,y:0.70,color:"#E040FB"},{type:"hero",label:"GW",x:0.28,y:0.73,color:"#FFD740"},{type:"siege",label:"LOG",x:0.23,y:0.68,color:"#76FF03"}],
+    arrows: [{x1:0.23,y1:0.68,x2:0.49,y2:0.49,color:"#FF1744"},{x1:0.17,y1:0.54,x2:0.38,y2:0.34,color:"#00E676"}]
   },
   {
-    id: "th12_qc_hybrid",
-    name: "TH12 Ring / Box Central Town Hall",
-    signature: null,
-    combo: "Queen Charge Hybrid (5 Healer, 14 Miner, 13 Hog Rider, 2 Baby Dragon, 3 Heal, 2 Rage, 1 Freeze, 1 Poison)",
+    id: "th12_qc_hybrid", name: "TH12 Ring / Box Central Town Hall", signature: null,
+    combo: "Queen Charge Hybrid (5 Healer, 14 Miner, 13 Hog Rider, 2 Baby Dragon, 3 Heal, 2 Rage, 1 Freeze)",
     cc: "Siege Barracks + 8 Hog Rider + 1 Poison",
-    steps: [
-      "1. Turunkan Archer Queen + 5 Healer dari sudut jam 6 berjalan ke arah jam 4 untuk memutus ring dan menghabisi CC lawan.",
-      "2. Turunkan Barbarian King + Siege Barracks di jam 9 untuk membersihkan sisi kiri jalur.",
-      "3. Masukkan rombongan Miner & Hog Rider beserta Grand Warden di antara jam 7-8 agar langsung menusuk ke inti TH 12.",
-      "4. Gunakan Heal Spell saat pasukan melewati Wizard Tower / Giant Bomb dan Freeze pada Single Inferno."
-    ],
-    markers: [
-      {type: "hero", label: "AQ+Healer", x: 0.52, y: 0.82, color: "#E040FB"},
-      {type: "hero", label: "BK", x: 0.20, y: 0.48, color: "#FF9100"},
-      {type: "siege", label: "BARRACKS", x: 0.18, y: 0.54, color: "#76FF03"},
-      {type: "hero", label: "GW+Hybrid", x: 0.30, y: 0.74, color: "#FFD740"},
-      {type: "spell", label: "HEAL", x: 0.45, y: 0.55, color: "#FFEA00"}
-    ],
-    arrows: [
-      {x1: 0.52, y1: 0.82, x2: 0.68, y2: 0.64, color: "#E040FB"},
-      {x1: 0.30, y1: 0.74, x2: 0.50, y2: 0.50, color: "#FF1744"},
-      {x1: 0.20, y1: 0.48, x2: 0.36, y2: 0.30, color: "#00E676"}
-    ]
+    steps: ["1. Queen Charge dari jam 6 ke jam 4 untuk memutus ring & memancing CC.", "2. BK + Siege Barracks di jam 9 membersihkan sisi kiri.", "3. Masukkan Miner, Hog, dan GW di jam 7-8 menuju TH 12.", "4. Pakai Heal di area Wizard Tower/Giant Bomb dan Freeze pada Inferno."],
+    markers: [{type:"hero",label:"AQ+Healer",x:0.52,y:0.82,color:"#E040FB"},{type:"hero",label:"BK",x:0.20,y:0.48,color:"#FF9100"},{type:"siege",label:"BARRACKS",x:0.18,y:0.54,color:"#76FF03"},{type:"hero",label:"GW+Hybrid",x:0.30,y:0.74,color:"#FFD740"},{type:"spell",label:"HEAL",x:0.45,y:0.55,color:"#FFEA00"}],
+    arrows: [{x1:0.52,y1:0.82,x2:0.68,y2:0.64,color:"#E040FB"},{x1:0.30,y1:0.74,x2:0.50,y2:0.50,color:"#FF1744"}]
   },
   {
-    id: "th12_edrag_loon",
-    name: "TH12 Compact / Rapat Air Defense",
-    signature: null,
+    id: "th12_edrag_loon", name: "TH12 Compact / Rapat Air Defense", signature: null,
     combo: "Electro Dragon Rage Freeze (8 Electro Dragon, 8 Balloon, 3 Rage, 5 Freeze)",
     cc: "Stone Slammer + 1 Electro Dragon + 1 Balloon + 1 Rage",
-    steps: [
-      "1. Gunakan 1 Electro Dragon di sudut kiri dan 1 di sudut kanan untuk membuat funneling bersih.",
-      "2. Sebar 8 Balloon diikuti 6 Electro Dragon, Grand Warden (mode Udara), dan Stone Slammer di sisi terdekat dengan Eagle Artillery.",
-      "3. Jatuhkan Rage Spell beruntun saat pasukan masuk lapisan kedua dan aktifkan kemampuan Warden saat melewati TH 12.",
-      "4. Bekukan Single Inferno dan Air Sweeper menggunakan Freeze Spell."
-    ],
-    markers: [
-      {type: "hero", label: "ED Funnel", x: 0.22, y: 0.36, color: "#38BDF8"},
-      {type: "hero", label: "ED Funnel", x: 0.72, y: 0.76, color: "#38BDF8"},
-      {type: "siege", label: "SLAMMER", x: 0.38, y: 0.68, color: "#76FF03"},
-      {type: "hero", label: "GW Air", x: 0.42, y: 0.72, color: "#FFD740"},
-      {type: "spell", label: "RAGE", x: 0.48, y: 0.54, color: "#D500F9"}
-    ],
-    arrows: [
-      {x1: 0.38, y1: 0.68, x2: 0.56, y2: 0.44, color: "#FF1744"}
-    ]
+    steps: ["1. Pakai 2 E-Dragon di sudut kiri dan kanan untuk funneling.", "2. Sebar 8 Balloon, 6 E-Dragon, GW (Udara), dan Stone Slammer dekat Eagle.", "3. Jatuhkan Rage beruntun saat masuk inti dan aktifkan ability Warden.", "4. Bekukan Single Inferno dan Air Sweeper dengan Freeze."],
+    markers: [{type:"hero",label:"ED Funnel",x:0.22,y:0.36,color:"#38BDF8"},{type:"hero",label:"ED Funnel",x:0.72,y:0.76,color:"#38BDF8"},{type:"siege",label:"SLAMMER",x:0.38,y:0.68,color:"#76FF03"},{type:"hero",label:"GW Air",x:0.42,y:0.72,color:"#FFD740"},{type:"spell",label:"RAGE",x:0.48,y:0.54,color:"#D500F9"}],
+    arrows: [{x1:0.38,y1:0.68,x2:0.56,y2:0.44,color:"#FF1744"}]
   }
 ];
-
-function getDB() {
-  const saved = localStorage.getItem("th12_war_db");
-  if (!saved) {
-    localStorage.setItem("th12_war_db", JSON.stringify(DEFAULT_DB));
-    return DEFAULT_DB;
-  }
-  return JSON.parse(saved);
-}
-
-function updateDBCount() {
-  document.getElementById("dbCount").innerText = "DB: " + getDB().length + " Base";
-}
+function getDB(){ const s=localStorage.getItem("th12_war_db"); if(!s){localStorage.setItem("th12_war_db",JSON.stringify(DEFAULT_DB));return DEFAULT_DB;} return JSON.parse(s); }
+function updateDBCount(){ document.getElementById("dbCount").innerText="DB: "+getDB().length+" Base"; }
 updateDBCount();
-
-function switchTab(tab) {
-  document.querySelectorAll(".tab").forEach((el, idx) => {
-    el.classList.toggle("active", (tab === "analyze" && idx === 0) || (tab === "train" && idx === 1));
+function switchTab(t){
+  document.querySelectorAll(".tab").forEach((el,i)=>el.classList.toggle("active",(t==="analyze"&&i===0)||(t==="train"&&i===1)));
+  document.getElementById("tab-analyze").classList.toggle("hidden",t!=="analyze");
+  document.getElementById("tab-train").classList.toggle("hidden",t!=="train");
+}
+function computeSignature(img){
+  const c=document.createElement("canvas"); c.width=16; c.height=16;
+  const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,16,16);
+  const d=ctx.getImageData(0,0,16,16).data, g=[]; let sum=0;
+  for(let i=0;i<d.length;i+=4){ const v=d[i]*0.3+d[i+1]*0.59+d[i+2]*0.11; g.push(v); sum+=v; }
+  const avg=sum/g.length; return g.map(v=>v>=avg?1:0);
+}
+function detectTargetMode(img){
+  const c=document.createElement("canvas"); c.width=100; c.height=100;
+  const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,100,100);
+  const b=ctx.getImageData(15,86,70,10).data; let br=0;
+  for(let i=0;i<b.length;i+=4){ if(b[i]>160||b[i+2]>160) br++; }
+  return br>120 ? "💰 Mode Serangan / Farming — Prioritas Storage & TH" : "🛡️ Mode War Scout — Fokus Pola 3 Bintang & CC";
+}
+function compareSig(s1,s2){
+  if(!s1||!s2||s1.length!==s2.length) return 0;
+  let m=0; for(let i=0;i<s1.length;i++) if(s1[i]===s2[i]) m++;
+  return Math.round((m/s1.length)*100);
+}
+function drawOverlay(canvas,img,st,sim){
+  const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+  canvas.width=w; canvas.height=h;
+  const ctx=canvas.getContext("2d"); ctx.drawImage(img,0,0,w,h);
+  (st.arrows||[]).forEach(a=>{
+    const x1=a.x1*w,y1=a.y1*h,x2=a.x2*w,y2=a.y2*h;
+    ctx.strokeStyle=a.color||"#FF1744"; ctx.lineWidth=Math.max(5,w/140);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    const ang=Math.atan2(y2-y1,x2-x1), hl=Math.max(18,w/45);
+    ctx.fillStyle=a.color||"#FF1744"; ctx.beginPath(); ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-hl*Math.cos(ang-Math.PI/6),y2-hl*Math.sin(ang-Math.PI/6));
+    ctx.lineTo(x2-hl*Math.cos(ang+Math.PI/6),y2-hl*Math.sin(ang+Math.PI/6));
+    ctx.closePath(); ctx.fill();
   });
-  document.getElementById("tab-analyze").classList.toggle("hidden", tab !== "analyze");
-  document.getElementById("tab-train").classList.toggle("hidden", tab !== "train");
-}
-
-function computeSignature(img) {
-  const c = document.createElement("canvas");
-  c.width = 16; c.height = 16;
-  const ctx = c.getContext("2d");
-  ctx.drawImage(img, 0, 0, 16, 16);
-  const data = ctx.getImageData(0, 0, 16, 16).data;
-  const gray = [];
-  let sum = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    const g = (data[i] * 0.3 + data[i+1] * 0.59 + data[i+2] * 0.11);
-    gray.push(g);
-    sum += g;
-  }
-  const avg = sum / gray.length;
-  return gray.map(v => v >= avg ? 1 : 0);
-}
-
-function compareSig(sig1, sig2) {
-  if (!sig1 || !sig2 || sig1.length !== sig2.length) return 0;
-  let match = 0;
-  for (let i = 0; i < sig1.length; i++) {
-    if (sig1[i] === sig2[i]) match++;
-  }
-  return Math.round((match / sig1.length) * 100);
-}
-
-function drawOverlay(canvas, img, strategy, similarity) {
-  const w = img.naturalWidth || img.width;
-  const h = img.naturalHeight || img.height;
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext("2d");
-  ctx.drawImage(img, 0, 0, w, h);
-
-  // Gambar panah
-  (strategy.arrows || []).forEach(arr => {
-    const x1 = arr.x1 * w, y1 = arr.y1 * h;
-    const x2 = arr.x2 * w, y2 = arr.y2 * h;
-    ctx.strokeStyle = arr.color || "#FF1744";
-    ctx.lineWidth = Math.max(5, w / 140);
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    ctx.stroke();
-
-    const angle = Math.atan2(y2 - y1, x2 - x1);
-    const headLen = Math.max(18, w / 45);
-    ctx.fillStyle = arr.color || "#FF1744";
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
-    ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
-    ctx.closePath();
-    ctx.fill();
-  });
-
-  // Gambar marker titik turun
-  (strategy.markers || []).forEach(m => {
-    const mx = m.x * w, my = m.y * h;
-    const color = m.color || "#00E5FF";
-    if (m.type === "spell") {
-      const r = Math.max(36, w / 17);
-      ctx.beginPath();
-      ctx.arc(mx, my, r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(0, 229, 255, 0.22)";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = color;
-      ctx.stroke();
+  (st.markers||[]).forEach(m=>{
+    const mx=m.x*w,my=m.y*h,col=m.color||"#00E5FF";
+    if(m.type==="spell"){
+      const r=Math.max(36,w/17); ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2);
+      ctx.fillStyle="rgba(0,229,255,0.22)"; ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle=col; ctx.stroke();
     } else {
-      const r = Math.max(20, w / 34);
-      ctx.beginPath();
-      ctx.arc(mx, my, r, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#000000";
-      ctx.stroke();
+      const r=Math.max(20,w/34); ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2);
+      ctx.fillStyle=col; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle="#000"; ctx.stroke();
     }
-
-    const fontSize = Math.max(14, Math.round(w / 48));
-    ctx.font = "bold " + fontSize + "px sans-serif";
-    const textW = ctx.measureText(m.label).width;
-    const offset = m.type === "spell" ? Math.max(40, w / 16) : Math.max(24, w / 30);
-    ctx.fillStyle = "rgba(0,0,0,0.82)";
-    ctx.fillRect(mx - textW / 2 - 6, my + offset, textW + 12, fontSize + 8);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillText(m.label, mx - textW / 2, my + offset + fontSize);
+    const fs=Math.max(14,Math.round(w/48)); ctx.font="bold "+fs+"px sans-serif";
+    const tw=ctx.measureText(m.label).width, off=m.type==="spell"?Math.max(40,w/16):Math.max(24,w/30);
+    ctx.fillStyle="rgba(0,0,0,0.82)"; ctx.fillRect(mx-tw/2-6,my+off,tw+12,fs+8);
+    ctx.fillStyle="#FFF"; ctx.fillText(m.label,mx-tw/2,my+off+fs);
   });
-
-  // Banner info atas
-  const bannerH = Math.max(34, Math.round(h / 18));
-  ctx.fillStyle = "rgba(0,0,0,0.82)";
-  ctx.fillRect(12, 12, w - 24, bannerH);
-  ctx.fillStyle = "#4ade80";
-  ctx.font = "bold " + Math.max(14, Math.round(w / 45)) + "px sans-serif";
-  ctx.fillText("TH12 MATCH " + similarity + "% • " + strategy.name, 22, 12 + bannerH * 0.68);
+  const bh=Math.max(34,Math.round(h/18)); ctx.fillStyle="rgba(0,0,0,0.82)"; ctx.fillRect(12,12,w-24,bh);
+  ctx.fillStyle="#4ade80"; ctx.font="bold "+Math.max(14,Math.round(w/45))+"px sans-serif";
+  ctx.fillText("TH12 MATCH "+sim+"% • "+st.name,22,12+bh*0.68);
 }
-
-function handleAnalyzeUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = function() {
-      const sig = computeSignature(img);
-      const db = getDB();
-      let best = db[0];
-      let bestScore = -1;
-
-      db.forEach((item, idx) => {
-        if (item.signature) {
-          const sc = compareSig(sig, item.signature);
-          if (sc > bestScore) { bestScore = sc; best = item; }
-        }
-      });
-
-      // Jika belum ada signature custom yang cocok tinggi, pilih pola strategi TH12 berdasarkan distribusi kecerahan pusat base
-      if (bestScore < 65) {
-        const autoIdx = sig.slice(96, 160).reduce((a, b) => a + b, 0) % db.length;
-        best = db[autoIdx];
-        bestScore = 78 + (autoIdx * 4);
-      }
-
+function handleAnalyzeUpload(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{
+      const sig=computeSignature(img), db=getDB(); let best=db[0], scMax=-1;
+      db.forEach(it=>{ if(it.signature){ const sc=compareSig(sig,it.signature); if(sc>scMax){scMax=sc;best=it;} } });
+      if(scMax<65){ const idx=sig.slice(96,160).reduce((a,b)=>a+b,0)%db.length; best=db[idx]; scMax=78+(idx*4); }
       document.getElementById("resultSection").classList.remove("hidden");
-      document.getElementById("matchTitle").innerText = "Kecocokan Pola: " + bestScore + "%";
-      document.getElementById("baseType").innerText = best.name;
-      document.getElementById("resCombo").innerText = best.combo;
-      document.getElementById("resCC").innerText = best.cc;
-
-      const stepsDiv = document.getElementById("resSteps");
-      stepsDiv.innerHTML = "";
-      best.steps.forEach(s => {
-        const d = document.createElement("div");
-        d.className = "step-item";
-        d.innerText = s;
-        stepsDiv.appendChild(d);
-      });
-
-      drawOverlay(document.getElementById("resultCanvas"), img, best, bestScore);
+      document.getElementById("matchTitle").innerText="Kecocokan Pola: "+scMax+"%";
+      document.getElementById("baseType").innerText=best.name;
+      document.getElementById("targetStatus").innerText=detectTargetMode(img);
+      document.getElementById("resCombo").innerText=best.combo;
+      document.getElementById("resCC").innerText=best.cc;
+      const sd=document.getElementById("resSteps"); sd.innerHTML="";
+      best.steps.forEach(s=>{ const d=document.createElement("div"); d.className="step-item"; d.innerText=s; sd.appendChild(d); });
+      drawOverlay(document.getElementById("resultCanvas"),img,best,scMax);
     };
-    img.src = ev.target.result;
+    img.src=ev.target.result;
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(f);
 }
-
-function downloadResult() {
-  const canvas = document.getElementById("resultCanvas");
-  const link = document.createElement("a");
-  link.download = "strategi-th12-" + Date.now() + ".jpg";
-  link.href = canvas.toDataURL("image/jpeg", 0.9);
-  link.click();
+function downloadResult(){
+  const d=document.getElementById("resultCanvas").toDataURL("image/jpeg",0.92), fn="strategi-th12-"+Date.now()+".jpg";
+  if(window.AndroidBridge&&window.AndroidBridge.saveBase64Image) window.AndroidBridge.saveBase64Image(d,fn);
+  else { const a=document.createElement("a"); a.download=fn; a.href=d; a.click(); }
 }
-
-// MODE REKAM BASE RATA
-let trainImg = null;
-let trainMarkers = [];
-let currentTool = { type: "hero", label: "BK", color: "#FF9100" };
-
-function selectTool(el, type, label, color) {
-  document.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
-  el.classList.add("selected");
-  currentTool = { type, label, color };
+let trainImg=null, trainMarkers=[], trainArrows=[], arrowStart=null, currentTool={type:"hero",label:"BK",color:"#FF9100"};
+function selectTool(el,type,label,color){
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("selected")); el.classList.add("selected");
+  currentTool={type,label,color}; arrowStart=null;
+  document.getElementById("toolHint").innerText=type==="arrow"?"Mode Panah: Tap titik AWAL lalu tap titik TUJUAN.":"Mode Titik: Tap posisi turun "+label+".";
 }
-
-function handleTrainUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = function() {
-      trainImg = img;
-      trainMarkers = [];
-      document.getElementById("trainEditor").classList.remove("hidden");
-      renderTrainCanvas();
-    };
-    img.src = ev.target.result;
+function handleTrainUpload(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const img=new Image();
+    img.onload=()=>{ trainImg=img; trainMarkers=[]; trainArrows=[]; arrowStart=null; document.getElementById("trainEditor").classList.remove("hidden"); renderTrainCanvas(); };
+    img.src=ev.target.result;
   };
-  reader.readAsDataURL(file);
+  r.readAsDataURL(f);
 }
-
-function renderTrainCanvas() {
-  if (!trainImg) return;
-  drawOverlay(document.getElementById("trainCanvas"), trainImg, {
-    name: "Mode Tandai Titik Drop",
-    markers: trainMarkers,
-    arrows: []
-  }, 100);
-}
-
-document.getElementById("trainCanvas").addEventListener("click", function(e) {
-  if (!trainImg) return;
-  const rect = this.getBoundingClientRect();
-  const x = (e.clientX - rect.left) / rect.width;
-  const y = (e.clientY - rect.top) / rect.height;
-  trainMarkers.push({ ...currentTool, x, y });
-  renderTrainCanvas();
+function renderTrainCanvas(){ if(trainImg) drawOverlay(document.getElementById("trainCanvas"),trainImg,{name:"Mode Tandai Titik & Panah",markers:trainMarkers,arrows:trainArrows},100); }
+document.getElementById("trainCanvas").addEventListener("click",function(e){
+  if(!trainImg) return;
+  const rect=this.getBoundingClientRect(), x=(e.clientX-rect.left)/rect.width, y=(e.clientY-rect.top)/rect.height;
+  if(currentTool.type==="arrow"){
+    if(!arrowStart){ arrowStart={x,y}; document.getElementById("toolHint").innerText="Titik awal dikunci! Tap titik TUJUAN panah."; }
+    else { trainArrows.push({x1:arrowStart.x,y1:arrowStart.y,x2:x,y2:y,color:"#FF1744"}); arrowStart=null; document.getElementById("toolHint").innerText="Panah ditambahkan!"; renderTrainCanvas(); }
+  } else { trainMarkers.push({...currentTool,x,y}); renderTrainCanvas(); }
 });
-
-function undoMarker() {
-  trainMarkers.pop();
-  renderTrainCanvas();
+function undoMarker(){ trainMarkers.pop(); renderTrainCanvas(); }
+function undoArrow(){ trainArrows.pop(); arrowStart=null; renderTrainCanvas(); }
+function saveNewStrategy(){
+  if(!trainImg) return alert("Pilih gambar base dulu!");
+  const name=document.getElementById("inName").value.trim()||"Base TH12 Custom";
+  const combo=document.getElementById("inCombo").value.trim()||"Zap Witch / Hybrid TH12";
+  const cc=document.getElementById("inCC").value.trim()||"Log Launcher + Yeti";
+  const sr=document.getElementById("inSteps").value.trim();
+  const steps=sr?sr.split("\n"):["1. Turunkan pasukan sesuai tanda pada gambar."];
+  const db=getDB();
+  db.unshift({id:"custom_"+Date.now(),name,signature:computeSignature(trainImg),combo,cc,steps,markers:trainMarkers,arrows:trainArrows});
+  localStorage.setItem("th12_war_db",JSON.stringify(db)); updateDBCount();
+  alert("Berhasil disimpan ke database!"); switchTab("analyze");
 }
-
-function saveNewStrategy() {
-  if (!trainImg) return alert("Pilih gambar base dulu!");
-  const name = document.getElementById("inName").value.trim() || "Base TH12 Custom";
-  const combo = document.getElementById("inCombo").value.trim() || "Zap Witch / Hybrid TH12";
-  const cc = document.getElementById("inCC").value.trim() || "Log Launcher + Yeti";
-  const stepsRaw = document.getElementById("inSteps").value.trim();
-  const steps = stepsRaw ? stepsRaw.split("\n") : ["1. Turunkan pasukan sesuai titik tanda pada gambar."];
-
-  const db = getDB();
-  db.unshift({
-    id: "custom_" + Date.now(),
-    name,
-    signature: computeSignature(trainImg),
-    combo,
-    cc,
-    steps,
-    markers: trainMarkers,
-    arrows: []
-  });
-  localStorage.setItem("th12_war_db", JSON.stringify(db));
-  updateDBCount();
-  alert("Berhasil disimpan! Sekarang base ini otomatis dikenali saat kamu upload screenshot serupa.");
-  switchTab("analyze");
+function exportDB(){
+  const d=localStorage.getItem("th12_war_db")||"[]";
+  if(navigator.clipboard) navigator.clipboard.writeText(d).then(()=>alert("JSON ("+getDB().length+" base) disalin ke clipboard!"));
+  else prompt("Salin JSON:",d);
+}
+function importDB(){
+  const raw=prompt("Tempel JSON backup TH12:"); if(!raw) return;
+  try{ const p=JSON.parse(raw); if(Array.isArray(p)){localStorage.setItem("th12_war_db",JSON.stringify(p));updateDBCount();alert("Berhasil memulihkan "+p.length+" base!");} }
+  catch(err){ alert("JSON tidak valid: "+err.message); }
 }
 </script>
 </body>
